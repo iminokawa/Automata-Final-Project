@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SolarGrid EMS · Residential Microgrid Moore Machine Simulator</title>
+  <link rel="stylesheet" href="styles/theme.css">
+  <link rel="stylesheet" href="styles/setup.css">
+  <link rel="stylesheet" href="styles/simulator.css">
+  <link rel="stylesheet" href="styles/automata.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal, Calm Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">☀</span>
+        <div>
+          <h1>SolarGrid EMS</h1>
+          <span class="brand-sub">Moore Machine Load-Shedding Simulator</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Application sections">
+        <button class="nav-tab active" data-tab="setup" role="tab" aria-selected="true">
+          <span class="step-num">1</span> Setup
+        </button>
+        <button class="nav-tab" data-tab="simulator" role="tab" aria-selected="false">
+          <span class="step-num">2</span> Live Simulator
+        </button>
+        <button class="nav-tab" data-tab="automata" role="tab" aria-selected="false">
+          <span class="step-num">3</span> Automata Lab
+        </button>
+      </nav>
+
+      <div class="global-status" id="global-status" title="Current live Moore machine states and battery level">
+        <span class="status-dot ok" id="global-dot"></span>
+        <span id="global-state-text">State A · Normal</span>
+        <span class="status-sep">·</span>
+        <span id="global-bat-text">100% Bat</span>
+      </div>
+    </header>
+
+    <!-- Shutdown Banner (only shown when Battery Machine M2 enters State H) -->
+    <div id="shutdown-banner" role="alert">
+      <div>
+        <b>Grid Shut Down (State H).</b> Battery bank is completely depleted and all appliances were disconnected.
+      </div>
+      <button class="primary small-btn" id="grid-btn">Turn Grid Back On</button>
+    </div>
+
+    <!-- ====================================================================
+         TAB 1: SETUP (Proposal "Builder Phase")
+         ==================================================================== -->
+    <section class="view-panel active" id="view-setup" role="tabpanel">
+      <div class="setup-grid">
+        <!-- Left Card: Hardware Sizing -->
+        <section class="card setup-card">
+          <div class="section-head">
+            <div>
+              <h2>Home Hardware Setup</h2>
+              <p class="muted small">Pick a quick starter size or adjust each hardware limit below.</p>
+            </div>
+          </div>
+
+          <div class="home-presets" role="group" aria-label="Home size presets">
+            <button class="preset-card" data-inv="3" data-bat="5" data-sol="2.5">
+              <strong>Small Home</strong>
+              <span>3 kW · 5 kWh · 2.5 kWp</span>
+            </button>
+            <button class="preset-card active" data-inv="5" data-bat="10" data-sol="4">
+              <strong>Standard Home</strong>
+              <span>5 kW · 10 kWh · 4 kWp</span>
+            </button>
+            <button class="preset-card" data-inv="8" data-bat="20" data-sol="6">
+              <strong>Large Home</strong>
+              <span>8 kW · 20 kWh · 6 kWp</span>
+            </button>
+          </div>
+
+          <div class="slider-stack">
+            <div class="slider-item">
+              <div class="slider-top">
+                <div>
+                  <label for="inverter">Inverter Output Limit</label>
+                  <p class="slider-desc">Maximum total appliance power allowed at the same time before overloading.</p>
+                </div>
+                <div class="slider-val"><b id="inverter-value">5</b> kW</div>
+              </div>
+              <input id="inverter" type="range" min="1" max="15" step="0.5" value="5">
+              <div class="slider-bounds"><span>1 kW</span><span>15 kW</span></div>
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-top">
+                <div>
+                  <label for="battery">Battery Bank Capacity</label>
+                  <p class="slider-desc">Total stored backup energy for nighttime power or inverter overloads.</p>
+                </div>
+                <div class="slider-val"><b id="battery-value">10</b> kWh</div>
+              </div>
+              <input id="battery" type="range" min="2" max="40" step="1" value="10">
+              <div class="slider-bounds"><span>2 kWh</span><span>40 kWh</span></div>
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-top">
+                <div>
+                  <label for="solar">Solar PV Panel Array</label>
+                  <p class="slider-desc">Peak midday rooftop power used to run loads and recharge the battery.</p>
+                </div>
+                <div class="slider-val"><b id="solar-value">4</b> kWp</div>
+              </div>
+              <input id="solar" type="range" min="0" max="12" step="0.5" value="4">
+              <div class="slider-bounds"><span>0 kWp</span><span>12 kWp</span></div>
+            </div>
+          </div>
+
+          <div class="setup-footer">
+            <div class="cc-summary">
+              <span>Charge Controller Max Rate: <b id="cc-max">3.4 kW</b></span>
+              <label class="inline-check">
+                <input type="checkbox" id="surge-toggle" checked>
+                <span>Simulate startup surge</span>
+              </label>
+            </div>
+            <button class="primary launch-btn" id="go-simulator-btn">Open Live Simulator →</button>
+          </div>
+        </section>
+
+        <!-- Right Card: Appliance Builder -->
+        <section class="card setup-card">
+          <div class="section-head">
+            <div>
+              <h2>Home Appliances <span class="muted small" id="setup-app-count">(0 added)</span></h2>
+              <p class="muted small">Low-priority devices shed first at 90%; High-priority devices are never shed.</p>
+            </div>
+            <div class="btn-row">
+              <button id="preset-btn" class="small-btn">Load PH Home</button>
+              <button id="clear-apps-btn" class="ghost small-btn" style="display:none;">Clear All</button>
+            </div>
+          </div>
+
+          <div class="chips" id="chips"></div>
+
+          <div class="custom-bar">
+            <input id="custom-name" placeholder="Custom appliance (e.g. Water Pump)">
+            <input id="custom-kw" type="number" min="0.05" step="0.05" value="1.0" title="Running power (kW)">
+            <input id="custom-surge" type="number" min="0.05" step="0.05" value="1.5" title="Startup surge (kW)">
+            <select id="custom-priority" title="Shedding priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+            <button id="custom-add" class="primary small-btn">+ Add</button>
+          </div>
+
+          <div class="setup-list" id="setup-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: LIVE SIMULATOR (Proposal "Simulation Dashboard + 24-Hour Mode")
+         ==================================================================== -->
+    <section class="view-panel" id="view-simulator" role="tabpanel" aria-hidden="true">
+      <!-- Clean Simulation Toolbar -->
+      <div class="sim-toolbar card">
+        <div class="toolbar-left">
+          <div class="segmented" role="tablist" aria-label="Simulation mode">
+            <button id="mode-manual" class="seg-btn active" role="tab" aria-selected="true">Manual Test</button>
+            <button id="mode-24h" class="seg-btn" role="tab" aria-selected="false">24-Hour Day</button>
+          </div>
+
+          <div class="sim-clock-pill" id="sim-clock-pill">
+            <span class="clock-dot" id="clock-dot"></span>
+            <span id="sim-clock">Elapsed 00:00</span>
+          </div>
+
+          <label class="inline-check" id="schedule-wrap" style="display: none;">
+            <input type="checkbox" id="schedule-toggle" checked>
+            <span>Auto household schedule</span>
+          </label>
+        </div>
+
+        <div class="toolbar-right">
+          <button id="play-pause-btn" class="primary small-btn">Pause</button>
+          <button id="step-btn" class="small-btn" title="Advance 15 simulated minutes">+15m</button>
+          <div class="segmented compact">
+            <button class="speed-btn active" data-speed="1">1×</button>
+            <button class="speed-btn" data-speed="3">3×</button>
+            <button class="speed-btn" data-speed="6">6×</button>
+          </div>
+          <button id="reset-btn" class="ghost small-btn">Reset</button>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <!-- Left: Clean Appliance Switchboard (ON/OFF only — editing lives in Setup) -->
+        <section class="card switchboard-card">
+          <div class="section-head compact-head">
+            <h2>Appliance Switchboard <span class="muted small" id="sim-app-count">(0/0 on)</span></h2>
+            <div class="btn-row">
+              <button id="restore-shed-btn" class="ghost small-btn" style="display:none;">Restore Shed</button>
+              <button id="edit-setup-btn" class="ghost small-btn">Edit in Setup</button>
+            </div>
+          </div>
+
+          <div class="switch-list" id="switch-list"></div>
+        </section>
+
+        <!-- Right: Live Microgrid Telemetry, Moore Strip & Graph / 24h Report -->
+        <section class="card telemetry-card">
+          <!-- Hero Utilization & Status -->
+          <div class="hero-row">
+            <div class="hero-metric">
+              <div class="hero-percent" id="util">0%</div>
+              <div class="hero-caption">
+                <span class="badge s-normal" id="status">NORMAL (A)</span>
+                <span class="muted small" id="util-output-text">All Appliances are Running</span>
+              </div>
+            </div>
+
+            <div class="kpi-strip">
+              <div class="mini-kpi">
+                <span>☀ Solar PV</span>
+                <b id="solar-gen">3 kW</b>
+              </div>
+              <div class="mini-kpi">
+                <span>⚡ Active Load</span>
+                <b id="load">0 / 5 kW</b>
+                <small class="surge-tag" id="surge-indicator" style="display:none;">+0 kW surge</small>
+              </div>
+              <div class="mini-kpi">
+                <span id="battery-flow-label">🔋 Battery</span>
+                <b id="battery-text">10 / 10 kWh (100%)</b>
+                <small id="battery-state-text" class="bat-status-f">M₂: Charging (F)</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual Clean Progress Bars -->
+          <div class="bars-stack">
+            <div class="util-bar-wrap" id="util-bar-wrap" data-zone="normal">
+              <div class="util-track-shell">
+                <div class="bar util-bar">
+                  <div class="zone-guide zone-guide-high" style="left: 66.67%; width: 8.33%"></div>
+                  <div class="zone-guide zone-guide-crit" style="left: 75%; width: 8.33%"></div>
+                  <div class="zone-guide zone-guide-over" style="left: 83.33%; width: 16.67%"></div>
+                  <div class="fill util-fill" id="util-fill"></div>
+                  <div class="mark" style="left: 66.67%" title="80% High"></div>
+                  <div class="mark shed-mark" id="shed-mark" style="left: 75%" title="90% Shedding Threshold"></div>
+                  <div class="mark" style="left: 83.33%" title="100% Overload"></div>
+                </div>
+                <div class="util-thumb" id="util-thumb" aria-hidden="true"></div>
+              </div>
+              <div class="scale-precise">
+                <span style="left: 0%">0%</span>
+                <span class="tick-high" style="left: 66.67%">80%<span class="tick-word"> High</span></span>
+                <span class="tick-crit" style="left: 75%">90%<span class="tick-word"> Shed</span></span>
+                <span class="tick-over" style="left: 83.33%">100%<span class="tick-word"> Overload</span></span>
+                <span class="scale-end">120%</span>
+              </div>
+            </div>
+
+            <!-- Live Load-Shedding Reflection Banner (shown while pausing at 90%+ before turning appliances off) -->
+            <div class="shed-callout" id="shed-callout" role="status" aria-live="polite" style="display:none;">
+              <div class="shed-callout-top">
+                <span class="shed-callout-icon" aria-hidden="true">⚡</span>
+                <span class="shed-callout-text" id="shed-callout-text">90% Shedding mark reached…</span>
+                <span class="shed-callout-timer" id="shed-callout-timer"></span>
+              </div>
+              <div class="shed-countdown-track">
+                <div class="shed-countdown-fill" id="shed-countdown-fill"></div>
+              </div>
+            </div>
+
+            <div class="bat-bar-row">
+              <span class="muted small" style="white-space:nowrap;">Battery SoC</span>
+              <div class="bar thin" style="flex:1;"><div class="fill battery-fill" id="battery-fill"></div></div>
+              <span class="muted small" id="cc-status" style="white-space:nowrap;">Float (Full)</span>
+            </div>
+
+            <!-- 24-Hour Day Progress Bar (visible only in 24-Hour Day mode) -->
+            <div class="day-bar-row" id="day-bar-row" style="display:none;">
+              <span class="day-phase" id="day-phase-pill">🌙 Night · 00:00</span>
+              <div class="day-track"><div class="day-fill" id="day-progress-fill"></div></div>
+              <button id="ff-sunrise-btn" class="sunrise-btn" title="Skip directly to Sunrise / Morning Sun (07:00) without draining battery">🌅 ⏩ Sunrise</button>
+              <span class="muted small" id="day-summary-inline">Peak 0 kW · Solar 0 kWh · Sheds 0</span>
+            </div>
+          </div>
+
+          <!-- Live Moore Machine State Strip -->
+          <div class="live-fsm-strip">
+            <div class="fsm-strip-group">
+              <span class="strip-label">M₁</span>
+              <span class="mini-node active-A" data-mini-m1="A" title="A: Normal">A</span>
+              <span class="strip-sep">→</span>
+              <span class="mini-node" data-mini-m1="B" title="B: High Alert">B</span>
+              <span class="strip-sep">→</span>
+              <span class="mini-node" data-mini-m1="C" title="C: Shed Low">C</span>
+              <span class="strip-sep">→</span>
+              <span class="mini-node" data-mini-m1="D" title="D: Shed Medium">D</span>
+              <span class="strip-sep">→</span>
+              <span class="mini-node" data-mini-m1="E" title="E: Overload / Battery">E</span>
+            </div>
+            <span class="strip-divider"></span>
+            <div class="fsm-strip-group">
+              <span class="strip-label">M₂</span>
+              <span class="mini-node active-F" data-mini-m2="F" title="F: Charging">F</span>
+              <span class="strip-sep">→</span>
+              <span class="mini-node" data-mini-m2="G" title="G: Use Battery">G</span>
+              <span class="strip-sep">→</span>
+              <span class="mini-node" data-mini-m2="H" title="H: Shutdown Grid">H</span>
+            </div>
+            <span class="strip-note" id="dash-motion-note">s(w) = arrr</span>
+            <button id="quick-inspect-btn" class="ghost small-btn">Open Automata Lab →</button>
+          </div>
+
+          <!-- Chart / 24-Hour Forecast Report Panel -->
+          <div class="viz-panel">
+            <div class="viz-head">
+              <div class="segmented compact" role="tablist" aria-label="Chart view">
+                <button id="viz-live-btn" class="seg-btn active" role="tab" aria-selected="true">Live Timeline</button>
+                <button id="viz-report-btn" class="seg-btn" role="tab" aria-selected="false">24-Hour Forecast Report</button>
+              </div>
+
+              <div class="chart-legend" id="live-legend">
+                <span><i class="swatch load"></i>Load</span>
+                <span><i class="swatch limit"></i>Limit</span>
+                <span><i class="swatch solar"></i>Solar</span>
+                <span><i class="swatch bat"></i>Battery %</span>
+              </div>
+
+              <div class="report-actions" id="report-actions" style="display:none;">
+                <select id="est-profile-select" class="compact-select">
+                  <option value="schedule" selected>Typical 24h Schedule</option>
+                  <option value="constant">Current ON/OFF Constant</option>
+                </select>
+                <button id="est-export-btn" class="primary small-btn">Export CSV</button>
+              </div>
+            </div>
+
+            <!-- Sub-view A: Live Chart -->
+            <div class="viz-body active" id="viz-live">
+              <div class="chart-canvas-wrap">
+                <canvas id="power-chart"></canvas>
+              </div>
+            </div>
+
+            <!-- Sub-view B: 24-Hour Estimated Report & Hourly Table -->
+            <div class="viz-body" id="viz-report">
+              <div class="report-kpis">
+                <div><span>24h Load</span><b id="est-total-load">0 kWh</b></div>
+                <div><span>24h Solar</span><b id="est-total-solar">0 kWh</b></div>
+                <div><span>Peak Demand</span><b id="est-peak-load">0 kW</b></div>
+                <div><span>Min Battery</span><b id="est-min-bat">100%</b></div>
+                <div><span>Sheds</span><b id="est-shed-count">0</b></div>
+                <div id="est-autonomy-box"><span>24h Status</span><b id="est-autonomy">24h Stable</b></div>
+              </div>
+              <div class="report-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Hour</th>
+                      <th>Solar</th>
+                      <th>Load</th>
+                      <th>Util</th>
+                      <th>Battery</th>
+                      <th>M₁ / M₂</th>
+                      <th>Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="estimate-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: AUTOMATA LAB (4 DFAs, Animated SVG Moore Machines & Tape Runner)
+         ==================================================================== -->
+    <section class="view-panel" id="view-automata" role="tabpanel" aria-hidden="true">
+      <div class="automata-layout">
+        <!-- Interactive Demos & Sequence Tape -->
+        <section class="card lab-controls-card">
+          <div class="lab-top-row">
+            <div class="lab-group">
+              <span class="lab-label">Watch Live Demos</span>
+              <div class="btn-row">
+                <button class="demo-btn" data-demo="high">High (B)</button>
+                <button class="demo-btn" data-demo="shed-low">Shed Low (C)</button>
+                <button class="demo-btn" data-demo="shed-med">Shed Med (D)</button>
+                <button class="demo-btn" data-demo="overload">Overload (E/G)</button>
+                <button class="demo-btn danger" data-demo="shutdown">Deplete (H)</button>
+              </div>
+            </div>
+
+            <div class="lab-group tape-group">
+              <span class="lab-label">Input Tape</span>
+              <input id="tape-input" type="text" value="45, 84, 95, 115, 65, depleted" title="Comma-separated utilization percentages or 'depleted'">
+              <button id="tape-play-btn" class="primary small-btn">▶ Play</button>
+              <button id="tape-step-btn" class="small-btn">Step</button>
+              <button id="tape-reset-btn" class="ghost small-btn">Reset</button>
+            </div>
+          </div>
+
+          <div class="tape-strip-row">
+            <div class="tape-strip" id="tape-strip"></div>
+            <span class="motion-status" id="motion-status">Ready · Click any demo or ▶ Play to animate M₁ &amp; M₂</span>
+          </div>
+        </section>
+
+        <!-- 4 Regular Expression DFAs (R1–R4) -->
+        <section class="card dfa-card-panel">
+          <div class="dfa-pipeline">
+            <div class="dfa-end-box">
+              <span class="muted small">Input w</span>
+              <code id="dfa-input-w">"0"</code>
+            </div>
+            <span class="pipe-arrow">→</span>
+            <div class="dfa-grid" id="dfa-cards"></div>
+            <span class="pipe-arrow">→</span>
+            <div class="dfa-end-box accent">
+              <span class="muted small">Tuple s(w)</span>
+              <code id="dfa-tuple-out">arrr</code>
+            </div>
+          </div>
+        </section>
+
+        <!-- Animated SVG Moore Machines M1 & M2 -->
+        <div class="fsm-row">
+          <section class="card fsm-card">
+            <div class="section-head compact-head">
+              <h2>Main Machine M₁ <span class="muted small">Microcontroller</span></h2>
+              <span class="fsm-out-pill" id="m1-output-pill">λ(A) = All Appliances are Running</span>
+            </div>
+            <svg id="svg-m1" class="fsm-svg" viewBox="0 0 560 184" aria-label="Main Moore Machine M1 State Diagram">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"></path>
+                </marker>
+              </defs>
+              <g class="fsm-edges">
+                <path class="edge loop" data-from="A" data-to="A" d="M 52 70 C 30 34, 98 34, 76 70" marker-end="url(#arrow)" />
+                <path class="edge loop" data-from="B" data-to="B" d="M 172 70 C 150 34, 218 34, 196 70" marker-end="url(#arrow)" />
+                <path class="edge loop" data-from="D" data-to="D" d="M 392 70 C 370 34, 438 34, 416 70" marker-end="url(#arrow)" />
+                <path class="edge loop" data-from="E" data-to="E" d="M 502 70 C 480 34, 548 34, 526 70" marker-end="url(#arrow)" />
+                <path class="edge" data-from="A" data-to="B" d="M 88 84 L 160 84" marker-end="url(#arrow)" />
+                <path class="edge" data-from="B" data-to="A" d="M 160 100 L 88 100" marker-end="url(#arrow)" />
+                <path class="edge" data-from="B" data-to="C" d="M 208 84 L 270 84" marker-end="url(#arrow)" />
+                <path class="edge" data-from="C" data-to="B" d="M 270 100 L 208 100" marker-end="url(#arrow)" />
+                <path class="edge" data-from="C" data-to="D" d="M 318 84 L 380 84" marker-end="url(#arrow)" />
+                <path class="edge" data-from="D" data-to="E" d="M 428 84 L 490 84" marker-end="url(#arrow)" />
+                <path class="edge" data-from="E" data-to="D" d="M 490 100 L 428 100" marker-end="url(#arrow)" />
+                <path class="edge dashed" data-from="A" data-to="C" d="M 78 68 Q 182 14 282 68" marker-end="url(#arrow)" />
+                <path class="edge dashed" data-from="C" data-to="A" d="M 282 118 Q 180 166 76 118" marker-end="url(#arrow)" />
+                <path class="edge dashed" data-from="D" data-to="A" d="M 392 118 Q 235 178 72 118" marker-end="url(#arrow)" />
+                <path class="edge dashed" data-from="D" data-to="B" d="M 398 68 Q 295 16 190 68" marker-end="url(#arrow)" />
+              </g>
+              <g class="fsm-node" data-state="A" transform="translate(64,92)">
+                <circle r="24" />
+                <text class="node-id" y="-2">A</text>
+                <text class="node-sub" y="12">Normal</text>
+              </g>
+              <g class="fsm-node" data-state="B" transform="translate(184,92)">
+                <circle r="24" />
+                <text class="node-id" y="-2">B</text>
+                <text class="node-sub" y="12">Alert</text>
+              </g>
+              <g class="fsm-node" data-state="C" transform="translate(294,92)">
+                <circle r="24" />
+                <text class="node-id" y="-2">C</text>
+                <text class="node-sub" y="12">Shed L</text>
+              </g>
+              <g class="fsm-node" data-state="D" transform="translate(404,92)">
+                <circle r="24" />
+                <text class="node-id" y="-2">D</text>
+                <text class="node-sub" y="12">Shed M</text>
+              </g>
+              <g class="fsm-node" data-state="E" transform="translate(514,92)">
+                <circle r="24" />
+                <text class="node-id" y="-2">E</text>
+                <text class="node-sub" y="12">Battery</text>
+              </g>
+            </svg>
+          </section>
+
+          <section class="card fsm-card">
+            <div class="section-head compact-head">
+              <h2>Battery Machine M₂ <span class="muted small">Storage</span></h2>
+              <span class="fsm-out-pill" id="m2-output-pill">λ(F) = Charging</span>
+            </div>
+            <svg id="svg-m2" class="fsm-svg fsm-svg-m2" viewBox="0 0 420 174" aria-label="Battery Moore Machine M2 State Diagram">
+              <g class="fsm-edges">
+                <path class="edge loop" data-from="F" data-to="F" d="M 62 66 C 38 28, 114 28, 90 66" marker-end="url(#arrow)" />
+                <path class="edge loop" data-from="G" data-to="G" d="M 192 66 C 168 28, 244 28, 220 66" marker-end="url(#arrow)" />
+                <path class="edge loop" data-from="H" data-to="H" d="M 322 66 C 298 28, 374 28, 350 66" marker-end="url(#arrow)" />
+                <path class="edge" data-from="F" data-to="G" d="M 102 82 L 178 82" marker-end="url(#arrow)" />
+                <path class="edge" data-from="G" data-to="F" d="M 178 98 L 102 98" marker-end="url(#arrow)" />
+                <path class="edge" data-from="G" data-to="H" d="M 234 90 L 310 90" marker-end="url(#arrow)" />
+                <path class="edge dashed" data-from="F" data-to="H" d="M 88 115 Q 206 182 326 115" marker-end="url(#arrow)" />
+                <text class="edge-label" x="140" y="73">rrra</text>
+                <text class="edge-label" x="140" y="114">arrr / rarr / rrar</text>
+                <text class="edge-label" x="272" y="80">depleted</text>
+              </g>
+              <g class="fsm-node" data-state="F" transform="translate(76,90)">
+                <circle r="25" />
+                <text class="node-id" y="-2">F</text>
+                <text class="node-sub" y="12">Charge</text>
+              </g>
+              <g class="fsm-node" data-state="G" transform="translate(206,90)">
+                <circle r="25" />
+                <text class="node-id" y="-2">G</text>
+                <text class="node-sub" y="12">Use Bat</text>
+              </g>
+              <g class="fsm-node" data-state="H" transform="translate(336,90)">
+                <circle r="25" />
+                <text class="node-id" y="-2">H</text>
+                <text class="node-sub" y="12">Shutdown</text>
+              </g>
+            </svg>
+          </section>
+        </div>
+
+        <!-- Formal Transition Log -->
+        <section class="card log-card">
+          <div class="section-head compact-head">
+            <h2>State Transition &amp; Load-Shedding Log</h2>
+            <span class="muted small" id="log-count">0 events</span>
+          </div>
+          <div class="log-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Input w (%)</th>
+                  <th>Tuple s(w)</th>
+                  <th>M₁ Transition</th>
+                  <th>M₂ Transition</th>
+                  <th>Moore Output</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="transition-log"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <div id="notif" role="alert"></div>
+  </div>
+
+  <script type="module" src="src/ui/app.js"></script>
+</body>
+</html>

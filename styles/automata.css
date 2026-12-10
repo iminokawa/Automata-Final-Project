@@ -1,0 +1,375 @@
+/* ==========================================================================
+   Tab 3: Automata Lab (Demos, Tape Runner, 4 DFAs, Animated SVGs & Log)
+   ========================================================================== */
+
+.automata-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lab-controls-card {
+  flex: 0 0 auto;
+  padding: 12px 16px;
+}
+
+.lab-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.lab-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tape-group {
+  flex: 1;
+  min-width: 300px;
+  justify-content: flex-end;
+}
+
+.tape-group input {
+  flex: 1;
+  max-width: 260px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  padding: 5px 8px;
+}
+
+.lab-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.demo-btn {
+  padding: 5px 9px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--bg-elev);
+  border-color: var(--line);
+}
+
+.demo-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.demo-btn.danger:hover {
+  background: var(--over-soft);
+  border-color: var(--over-border);
+  color: var(--over);
+}
+
+.tape-strip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.tape-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.tape-cell {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  transition: transform 0.16s, background 0.16s, color 0.16s;
+}
+
+.tape-cell.done { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+.tape-cell.active { background: var(--accent); border-color: var(--accent); color: #ffffff; transform: translateY(-2px); }
+
+.motion-status {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* 4-DFA Categorizer Strip */
+.dfa-card-panel {
+  flex: 0 0 auto;
+  padding: 12px 16px;
+}
+
+.dfa-pipeline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dfa-end-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 90px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+}
+
+.dfa-end-box code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.dfa-end-box.accent {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.dfa-end-box.accent code {
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+
+.pipe-arrow { color: #94a3b8; font-weight: 700; font-size: 1.1rem; }
+
+.dfa-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.dfa-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.dfa-card.accepted {
+  background: var(--ok-soft);
+  border-color: var(--ok-bright);
+}
+
+.dfa-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dfa-name { font-weight: 700; font-size: 0.82rem; }
+.dfa-res {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--card-2);
+  color: var(--muted);
+}
+
+.dfa-card.accepted .dfa-res { background: var(--ok-bright); color: #ffffff; }
+.dfa-range { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+.dfa-path { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.69rem; margin-top: 3px; opacity: 0.85; }
+
+/* Animated SVG State Diagrams */
+.fsm-row {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 14px;
+}
+
+.fsm-card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+}
+
+.fsm-out-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: var(--bg-elev);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+}
+
+.fsm-svg { width: 100%; max-height: 162px; height: auto; display: block; margin: auto 0; }
+.fsm-svg-m2 { max-height: 156px; }
+
+.fsm-svg .edge { fill: none; stroke: #94a3b8; color: #94a3b8; stroke-width: 1.8; transition: stroke 0.2s, stroke-width 0.2s; }
+.fsm-svg .edge.dashed { stroke-dasharray: 4 3; opacity: 0.58; }
+.fsm-svg .edge.loop { opacity: 0.42; }
+.fsm-svg .edge.active-edge { stroke: var(--accent); color: var(--accent); stroke-width: 3.2; opacity: 1; }
+.fsm-svg .edge-label { fill: var(--muted); font-size: 10px; font-weight: 600; text-anchor: middle; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+.fsm-token {
+  fill: var(--accent);
+  stroke: #ffffff;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 6px rgba(15, 118, 110, 0.75));
+}
+
+.node-ripple {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  opacity: 0.85;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nodeRipple 0.62s ease-out forwards;
+}
+
+@keyframes nodeRipple {
+  0% { transform: scale(1); opacity: 0.85; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+.fsm-node circle { fill: #ffffff; stroke: #94a3b8; stroke-width: 2; transition: fill 0.22s, stroke 0.22s; }
+.fsm-node .node-id { fill: var(--text); font-size: 14px; font-weight: 800; text-anchor: middle; }
+.fsm-node .node-sub { fill: var(--muted); font-size: 9px; font-weight: 600; text-anchor: middle; }
+
+.fsm-node.active-A circle { fill: var(--ok-soft); stroke: var(--ok-bright); stroke-width: 3; }
+.fsm-node.active-B circle { fill: var(--high-soft); stroke: var(--high-bright); stroke-width: 3; }
+.fsm-node.active-C circle,
+.fsm-node.active-D circle { fill: var(--crit-soft); stroke: var(--crit-bright); stroke-width: 3; }
+.fsm-node.active-E circle { fill: var(--over-soft); stroke: var(--over-bright); stroke-width: 3; }
+.fsm-node.active-F circle { fill: var(--sky-soft); stroke: var(--sky); stroke-width: 3; }
+.fsm-node.active-G circle { fill: var(--crit-soft); stroke: var(--crit-bright); stroke-width: 3; }
+.fsm-node.active-H circle { fill: var(--over-soft); stroke: var(--over-bright); stroke-width: 3; }
+
+/* Log Card */
+.log-card {
+  flex: 1 1 auto;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+}
+
+.log-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+}
+
+@media (max-width: 1020px) {
+  .dfa-grid { grid-template-columns: repeat(2, 1fr); }
+  .fsm-row { grid-template-columns: 1fr; }
+  .log-table-wrap { max-height: 280px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+@media (max-width: 720px) {
+  .lab-controls-card {
+    padding: 12px;
+  }
+
+  .lab-top-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .lab-group {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .lab-group .lab-label {
+    width: 100%;
+  }
+
+  .lab-group .btn-row {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .demo-btn {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .tape-group {
+    min-width: 0;
+    justify-content: flex-start;
+  }
+
+  .tape-group input {
+    flex: 1 0 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .tape-strip-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .motion-status {
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  .dfa-pipeline {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .dfa-end-box {
+    flex-direction: row;
+    justify-content: space-between;
+    min-width: 0;
+    width: 100%;
+    padding: 7px 12px;
+  }
+
+  .pipe-arrow {
+    text-align: center;
+    transform: rotate(90deg);
+    line-height: 1;
+    font-size: 0.95rem;
+  }
+
+  .fsm-card .section-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .fsm-out-pill {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .log-table-wrap .data-table {
+    min-width: 640px;
+  }
+}

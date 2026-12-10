@@ -1,0 +1,350 @@
+/* ==========================================================================
+   Tab 1: Setup (Builder Phase — Hardware Sliders & Appliance Builder)
+   ========================================================================== */
+
+.setup-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 18px;
+}
+
+.setup-card {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Home Size Quick-Pick Cards */
+.home-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.preset-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: var(--bg-elev);
+  border: 1.5px solid var(--line);
+  text-align: left;
+}
+
+.preset-card strong {
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+.preset-card span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.preset-card:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.preset-card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.preset-card.active strong {
+  color: var(--accent);
+}
+
+/* Plain-English Hardware Sliders */
+.slider-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1 1 auto;
+}
+
+.slider-item {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+}
+
+.slider-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.slider-top label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.slider-desc {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.slider-val {
+  font-size: 0.86rem;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.slider-val b {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.slider-item input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.slider-bounds {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.setup-footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cc-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.cc-summary b {
+  color: var(--solar);
+}
+
+.launch-btn {
+  padding: 9px 18px;
+  font-size: 0.88rem;
+}
+
+/* Appliance Chips & Custom Adder */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.chips button {
+  font-size: 0.75rem;
+  padding: 5px 10px;
+  background: var(--bg-elev);
+  border-color: var(--line);
+  border-radius: 8px;
+}
+
+.chips button:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.chip-pri {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.chip-pri.low { background: #94a3b8; }
+.chip-pri.medium { background: var(--high-bright); }
+.chip-pri.high { background: var(--ok-bright); }
+
+.custom-bar {
+  display: grid;
+  grid-template-columns: 1.5fr 76px 76px 102px auto;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.setup-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 2px;
+}
+
+.setup-app-row {
+  display: grid;
+  grid-template-columns: 1.3fr 74px 74px 124px 32px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.setup-app-name {
+  font-weight: 600;
+  font-size: 0.84rem;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.setup-app-row input,
+.setup-app-row select {
+  padding: 4px 6px;
+  font-size: 0.76rem;
+}
+
+.remove-btn {
+  color: var(--over);
+  padding: 4px 6px;
+  background: transparent;
+  border-color: transparent;
+}
+
+.remove-btn:hover {
+  background: var(--over-soft);
+  border-color: var(--over-border);
+  color: var(--over);
+}
+
+.empty-box {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.84rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg-elev);
+}
+
+@media (max-width: 1020px) {
+  .setup-grid { grid-template-columns: 1fr; }
+  .setup-list { max-height: none; overflow: visible; }
+}
+
+@media (max-width: 680px) {
+  .home-presets {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .preset-card {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+  }
+
+  .slider-stack {
+    gap: 12px;
+  }
+
+  .slider-item {
+    padding: 12px;
+  }
+
+  .slider-val b {
+    font-size: 1.15rem;
+  }
+
+  .setup-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .launch-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .custom-bar {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .custom-bar input,
+  .custom-bar select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .custom-bar #custom-name {
+    grid-column: 1 / -1;
+  }
+
+  .custom-bar #custom-priority {
+    grid-column: 1 / -1;
+  }
+
+  .custom-bar #custom-add {
+    grid-column: 1 / -1;
+    padding: 8px 12px;
+  }
+
+  .setup-app-row {
+    grid-template-columns: 1fr 1fr 1.25fr 32px;
+    gap: 7px 6px;
+    padding: 10px;
+  }
+
+  .setup-app-name {
+    grid-column: 1 / 4;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .setup-app-row .remove-btn {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .setup-app-row .kw,
+  .setup-app-row .surge,
+  .setup-app-row .priority {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .setup-app-row .priority {
+    grid-column: 3 / 5;
+  }
+}
