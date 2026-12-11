@@ -1,6 +1,6 @@
 /**
  * Logic Layer 2: Centralized Moore Machines (M1 & M2)
- * Matches Tables 6-11 from Final Manuscript 1.
+ * Matches Tables 5-10 from Final Document.
  *
  * M = (Q, Σ, Δ, δ, λ, s)
  */
@@ -115,13 +115,13 @@ function createBatteryMachine() {
 
 /**
  * Main Machine (M1): Solar Battery Microcontroller
- * Exact transition table from Manuscript Table 6 & outputs from Table 7.
+ * Exact transition table from Final Document Table 5 & outputs from Table 6.
  */
 const main_machine = createMainMachine();
 
 /**
  * Battery Status Machine (M2)
- * Matches Manuscript Tables 9-11.
+ * Matches Final Document Tables 8-10.
  * State H (Shutdown Grid) remains halted until explicit grid reset via reset().
  */
 const battery_machine = createBatteryMachine();

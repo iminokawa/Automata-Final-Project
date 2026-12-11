@@ -1,6 +1,6 @@
 /**
  * Logic Layer 1: Regular Expression DFAs (R1 - R4) and Categorization Logic
- * Matches Tables 1-5 and Categorization Logic from Final Manuscript 1.
+ * Matches Tables 1-4 and Categorization Logic from Final Document.
  *
  * R1 (0-79):   (ε + 1 + 2 + 3 + 4 + 5 + 6 + 7)(0 + ... + 9)
  * R2 (80-89):  (8)(0 + ... + 9)
@@ -187,8 +187,6 @@ function categorizeUtilization(util) {
   return result.tuple;
 }
 
-const catergorizationLogic = categorizeUtilization;
-
 export {
   DFA,
   DFA_MACHINES,
@@ -198,5 +196,4 @@ export {
   regular_machine_4,
   evaluateDFAs,
   categorizeUtilization,
-  catergorizationLogic,
 };

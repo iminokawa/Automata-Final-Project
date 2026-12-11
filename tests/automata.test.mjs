@@ -54,7 +54,7 @@ test("DFAs reject leading zeros, empty strings, and non-digit strings", () => {
   }
 });
 
-test("Main Moore Machine (M1) matches Manuscript Table 6 exactly", () => {
+test("Main Moore Machine (M1) matches Final Document Table 5 exactly", () => {
   const expectedTable = {
     A: { arrr: "A", rarr: "B", rrar: "C", rrra: "C" },
     B: { arrr: "A", rarr: "B", rrar: "C", rrra: "C" },
@@ -77,7 +77,7 @@ test("Main Moore Machine (M1) matches Manuscript Table 6 exactly", () => {
   main_machine.reset();
 });
 
-test("Battery Moore Machine (M2) matches Manuscript Table 9 + halt in H", () => {
+test("Battery Moore Machine (M2) matches Final Document Table 8 + halt in H", () => {
   const expectedTable = {
     F: { arrr: "F", rarr: "F", rrar: "F", rrra: "G", depleted: "H" },
     G: { arrr: "F", rarr: "F", rrar: "F", rrra: "G", depleted: "H" },
@@ -269,6 +269,27 @@ test("fastForwardToSunrise skips directly to 07:00 daytime without draining batt
   assert.equal(second.time.label, "07:00");
   assert.equal(second.time.day, 2);
   assert.equal(sim.battery, 1.5);
+});
+
+test("estimate24HourRecords keeps shed appliances off for the remainder of their scheduled window", () => {
+  main_machine.reset();
+  battery_machine.reset();
+  const sim = new MicrogridSimulation();
+  sim.surgeEnabled = false;
+  sim.setInverterKw(1.0); // Tight limit so Television (low, 0.8 kW) sheds at 18:00 alongside Refrigerator (high, 0.3 kW)
+  sim.setBatteryCapacity(20.0);
+  sim.battery = 20.0;
+  sim.devices = [];
+
+  sim.addAppliance("Refrigerator", 0.3, "high", 0.3);
+  sim.addAppliance("Television", 0.8, "low", 0.8); // Scheduled ON 18:00-22:00 (4 consecutive hours)
+
+  const est = estimate24HourRecords(sim, { useHouseholdSchedule: true, startBatteryMode: "full" });
+  assert.equal(
+    est.summary.shedCount,
+    1,
+    "Television should be shed once at 18:00 and not repeatedly re-enabled at 19:00, 20:00, and 21:00"
+  );
 });
 
 console.log(`\nAll ${passed} tests passed!`);

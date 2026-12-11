@@ -951,9 +951,8 @@ export function estimate24HourRecords(
       for (const d of devices) {
         const target = scheduledStateForAppliance(d.name, hour);
         if (target === null) continue;
-        if (target && !d.on) {
+        if (target && !d.on && !d.shed) {
           d.on = true;
-          d.shed = false;
           d.surgeTicks = surgeEnabled && d.surgeKw > d.kw ? 1 : 0;
         } else if (!target && (d.on || d.shed)) {
           d.on = false;

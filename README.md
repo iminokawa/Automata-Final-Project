@@ -29,7 +29,7 @@ Automata-Final-Project/
 │       ├── animator.js         # Animated SVG traveling token & step-by-step transition player
 │       └── chart.js            # HTML5 Canvas power/solar/battery timeline renderer
 └── tests/
-    └── automata.test.mjs       # Automated verification suite (10 tests)
+    └── automata.test.mjs       # Automated verification suite (13 tests)
 ```
 
 ## Running Locally & Testing
